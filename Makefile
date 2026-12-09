@@ -1,0 +1,16 @@
+.PHONY: backend-sync backend-dev backend-lint docs-serve docs-build
+
+backend-sync:
+	uv sync --project backend
+
+backend-dev:
+	uv run --project backend uvicorn eatme_backend.main:app --reload --reload-dir backend/src
+
+backend-lint:
+	uv run --project backend ruff check backend
+
+docs-serve:
+	uv run --group docs mkdocs serve
+
+docs-build:
+	uv run --group docs mkdocs build --strict

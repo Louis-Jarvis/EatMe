@@ -1,0 +1,6 @@
+site_name: EatMe
+theme:
+  name: material
+nav:
+  - Overview: index.md
+  - Repository decisions: repository.md

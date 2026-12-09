@@ -1,0 +1,19 @@
+name: Docs CI
+
+on:
+  push:
+    paths: ["docs/**", "mkdocs.yml", "pyproject.toml", "uv.lock", "Makefile", ".github/workflows/docs-ci.yml"]
+  pull_request:
+    paths: ["docs/**", "mkdocs.yml", "pyproject.toml", "uv.lock", "Makefile", ".github/workflows/docs-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.13
+      - run: make docs-build
