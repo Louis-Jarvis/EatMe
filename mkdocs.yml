@@ -4,3 +4,4 @@ theme:
 exclude_docs: /spec/**
 nav:
   - Overview: index.md
+  - Architecture overview: architecture.md
