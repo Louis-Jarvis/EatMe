@@ -15,6 +15,24 @@ check for duplicates, group by expiry, consume, restore, and delete.
    If your API uses a different address, edit `baseUrl` in
    `environments/Local.bru`.
 
+## Start the API from this worktree
+
+The backend Make targets must be run from this worktree's repository root, the
+folder containing `Makefile`. Your separate local `main` checkout may be behind
+and not have `backend-migrate` yet. If your terminal is in this collection
+folder (`bruno/eatme-api`), move to the repository root and check the branch:
+
+```sh
+cd ../..
+git branch --show-current  # test/add-bruno-scripts
+make backend-migrate
+make backend-dev
+```
+
+Keep `make backend-dev` running while you send Bruno requests. Set
+`EATME_DATABASE_URL` and start PostgreSQL first as described in the
+[local development guide](../../README.md#local-development).
+
 ## Run the requests
 
 Run the requests in sequence, from **Health** through **Delete test food**.
