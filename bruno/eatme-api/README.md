@@ -29,8 +29,9 @@ make backend-migrate
 make backend-dev
 ```
 
-Keep `make backend-dev` running while you send Bruno requests. Set
-`EATME_DATABASE_URL` and start PostgreSQL first as described in the
+Keep `make backend-dev` running while you send Bruno requests. Before the
+first migration, copy `.env.example` to `.env`, edit it with your local database
+credentials, and start PostgreSQL as described in the
 [local development guide](../../README.md#local-development).
 
 ## Run the requests

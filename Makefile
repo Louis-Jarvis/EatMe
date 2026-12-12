@@ -4,7 +4,7 @@ backend-sync:
 	uv sync --project backend
 
 backend-dev:
-	uv run --project backend uvicorn eatme_backend.main:app --reload --reload-dir backend/src
+	@set -a; if [ -f .env ]; then . ./.env || exit; fi; set +a; uv run --project backend uvicorn eatme_backend.main:app --reload --reload-dir backend/src
 
 backend-lint:
 	uv run --project backend ruff check backend
@@ -21,4 +21,4 @@ backend-test:
 	uv run --project backend pytest backend/tests
 
 backend-migrate:
-	cd backend && uv run alembic upgrade head
+	@set -a; if [ -f .env ]; then . ./.env || exit; fi; set +a; cd backend && uv run alembic upgrade head
