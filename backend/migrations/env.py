@@ -1,7 +1,7 @@
 from alembic import context
-from sqlalchemy import create_engine, pool
-
 from eatme_backend.db import Base, DatabaseSettings
+from eatme_backend.food import Food  # noqa: F401
+from sqlalchemy import create_engine, pool
 
 database_url = str(DatabaseSettings().database_url)
 

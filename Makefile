@@ -14,3 +14,11 @@ docs-serve:
 
 docs-build:
 	uv run --group docs mkdocs build --strict
+
+.PHONY: backend-test backend-migrate
+
+backend-test:
+	uv run --project backend pytest backend/tests
+
+backend-migrate:
+	cd backend && uv run alembic upgrade head
