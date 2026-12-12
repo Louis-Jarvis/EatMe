@@ -1,9 +1,6 @@
 site_name: EatMe
 theme:
   name: material
+exclude_docs: /spec/**
 nav:
   - Overview: index.md
-  - MVP specification: spec/mvp.md
-  - Architecture and development: spec/architecture.md
-  - Security: spec/security.md
-  - Repository decisions: spec/repository.md
