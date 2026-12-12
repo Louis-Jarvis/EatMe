@@ -2,7 +2,7 @@ from datetime import UTC, date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -16,7 +16,7 @@ Database = Annotated[Session, Depends(get_session)]
 def require_food(session: Session, food_id: UUID) -> Food:
     food = session.get(Food, food_id)
     if food is None:
-        raise HTTPException(404, "Food item not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Food item not found")
     return food
 
 
@@ -75,7 +75,7 @@ def groups(today: date, session: Database):
     return result
 
 
-@router.post("", response_model=FoodOutput, status_code=201)
+@router.post("", response_model=FoodOutput, status_code=status.HTTP_201_CREATED)
 def create_food(payload: FoodInput, session: Database):
     food = Food(**payload.model_dump(), normalized_name=payload.name.casefold())
     session.add(food)
@@ -102,7 +102,7 @@ def replace_food(food_id: UUID, payload: FoodInput, session: Database):
 def consume_food(food_id: UUID, session: Database):
     food = session.scalar(select(Food).where(Food.id == food_id).with_for_update())
     if food is None:
-        raise HTTPException(404, "Food item not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Food item not found")
     if food.consumed_at is None:
         food.consumed_at = datetime.now(UTC)
     session.flush()
@@ -113,14 +113,14 @@ def consume_food(food_id: UUID, session: Database):
 def restore_food(food_id: UUID, session: Database):
     food = session.scalar(select(Food).where(Food.id == food_id).with_for_update())
     if food is None:
-        raise HTTPException(404, "Food item not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Food item not found")
     food.consumed_at = None
     session.flush()
     return food
 
 
-@router.delete("/{food_id}", status_code=204)
+@router.delete("/{food_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_food(food_id: UUID, session: Database):
     session.delete(require_food(session, food_id))
     session.flush()
-    return Response(status_code=204)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
