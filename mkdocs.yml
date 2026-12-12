@@ -1,13 +1,54 @@
 site_name: EatMe
+site_description: Offline-first food inventory and expiry tracking.
+site_url: https://louis-jarvis.github.io/EatMe/
+repo_name: Louis-Jarvis/EatMe
+repo_url: https://github.com/Louis-Jarvis/EatMe
+edit_uri: edit/main/docs/
 theme:
   name: material
+  variant: modern
+  custom_dir: docs/overrides
+  font:
+    text: Roboto
+    code: Fira Code
+  icon:
+    logo: material/food-apple
+    repo: octicons/mark-github-24
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
 exclude_docs: /spec/**
 markdown_extensions:
+  - attr_list
+  - md_in_html
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
-  - Overview: index.md
-  - Architecture overview: architecture.md
+  - EatMe: index.md
+  - Architecture: architecture.md
+extra:
+  repo_branch: main
+extra_css:
+  - css/custom.css

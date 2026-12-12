@@ -1,0 +1,141 @@
+:root {
+  --md-primary-fg-color: #148f83;
+  --md-primary-fg-color--dark: #0e7168;
+  --md-accent-fg-color: #b88712;
+}
+
+.md-header {
+  color: #202124;
+  background: #fff;
+  box-shadow: none;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.md-header .md-icon,
+.md-header__button,
+.md-header__title {
+  color: #202124;
+}
+
+.md-tabs {
+  color: #555;
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.md-tabs__link {
+  font-size: 0.78rem;
+}
+
+.md-tabs__link--active {
+  color: #202124;
+}
+
+.md-source {
+  color: #202124;
+}
+
+.md-source__repository {
+  display: grid;
+  line-height: 1.2;
+}
+
+.md-source__branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-top: 0.2rem;
+  color: #65676b;
+  font-size: 0.65rem;
+}
+
+.md-source__branch svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: currentColor;
+}
+
+.md-main__inner {
+  margin-top: 2.5rem;
+}
+
+.eatme-hero {
+  max-width: 52rem;
+  margin: 5rem auto 4rem;
+  text-align: center;
+}
+
+.eatme-hero__eyebrow {
+  margin-bottom: 0.75rem;
+  color: var(--md-primary-fg-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.md-typeset .eatme-hero h1 {
+  margin: 0;
+  color: var(--md-primary-fg-color);
+  font-size: clamp(3.5rem, 9vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.eatme-hero__tagline {
+  margin: 1.5rem auto 0.75rem;
+  font-size: clamp(1.2rem, 3vw, 1.75rem);
+  line-height: 1.4;
+}
+
+.eatme-hero__description {
+  margin: 0 auto 1.5rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.eatme-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 3rem;
+}
+
+.eatme-cards article {
+  padding: 1.25rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.35rem;
+}
+
+.eatme-cards h3 {
+  margin-top: 0;
+  color: var(--md-primary-fg-color);
+}
+
+.eatme-cards p {
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .eatme-hero {
+    margin: 3rem auto;
+  }
+
+  .eatme-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  color: #f4f4f4;
+  background: #17191c;
+  border-color: #303338;
+}
+
+[data-md-color-scheme="slate"] .md-header .md-icon,
+[data-md-color-scheme="slate"] .md-header__button,
+[data-md-color-scheme="slate"] .md-header__title,
+[data-md-color-scheme="slate"] .md-tabs__link--active,
+[data-md-color-scheme="slate"] .md-source {
+  color: #f4f4f4;
+}
