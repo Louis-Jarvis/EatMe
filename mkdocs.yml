@@ -1,6 +1,6 @@
 site_name: EatMe
 theme:
   name: material
+exclude_docs: /spec/**
 nav:
   - Overview: index.md
-  - Repository decisions: repository.md
