@@ -1,0 +1,19 @@
+meta {
+  name: List consumed food
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/v1/foods?consumed=true
+  body: none
+  auth: none
+}
+
+tests {
+  test("includes the consumed food", function () {
+    const ids = res.getBody().map((food) => food.id);
+    expect(res.getStatus()).to.equal(200);
+    expect(ids).to.include(bru.getVar("foodId"));
+  });
+}

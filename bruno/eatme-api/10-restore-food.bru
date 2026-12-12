@@ -1,0 +1,18 @@
+meta {
+  name: Restore food
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/foods/{{foodId}}/restore
+  body: none
+  auth: none
+}
+
+tests {
+  test("restores food to active inventory", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().consumed_at).to.equal(null);
+  });
+}
