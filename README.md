@@ -6,19 +6,56 @@ Android app.
 
 ## Local development
 
-Install Python 3.13, uv and Make. Run these commands from the repository root.
+Install Python 3.13, [uv](https://docs.astral.sh/uv/) and Make, and start a
+local PostgreSQL database. From the repository root, set the connection URL
+once per terminal session (replace the example credentials with yours):
+
+```sh
+export EATME_DATABASE_URL=postgresql+psycopg://eatme:password@localhost:5432/eatme
+```
+
+For the initial setup, install dependencies and create or update the database
+schema:
 
 ```sh
 make backend-sync
+make backend-migrate
+```
+
+After that, start the API whenever you want to use it:
+
+```sh
 make backend-dev
 ```
 
-Visit [API docs](http://127.0.0.1:8000/docs) or
-[the health endpoint](http://127.0.0.1:8000/health). The health endpoint only
-checks that the API process can respond. PostgreSQL is optional for startup.
+Run `make backend-sync` again when dependencies change. Run
+`make backend-migrate` on initial setup and after pulling changes that add or
+update database migrations.
 
-For future migrations, set `EATME_DATABASE_URL` to a PostgreSQL connection URL
-using the `postgresql+psycopg` scheme. Run `uv run alembic upgrade head` from
-`backend/` once there are migrations to apply.
+The API listens at <http://127.0.0.1:8000>. Open the interactive API docs at
+<http://127.0.0.1:8000/docs> or check <http://127.0.0.1:8000/health>. Stop the
+development server with Ctrl+C. `EATME_DATABASE_URL` is required when the API
+handles database requests.
 
 Run `make docs-serve` to view the project documentation.
+
+## Inventory backend
+
+Set `EATME_DATABASE_URL` to your PostgreSQL URL, for example
+`postgresql+psycopg://eatme:password@localhost:5432/eatme`.
+Run `make backend-migrate`, then `make backend-dev`.
+
+The API at `/api/v1/foods` supports creation, listing, detail, full replacement
+with PUT, and permanent deletion. Optional fields omitted from PUT become null.
+Use `/{id}/consume` and `/{id}/restore` to change consumption state.
+
+Use `/duplicates?name=Milk&expiry_date=2026-12-10` before creation to support
+the duplicate warning. Creation permits separate duplicate entries.
+Use `/groups?today=2026-12-09` for expiry groups based on the device's local date.
+Listing defaults to active food, supports `consumed=true`, and accepts
+`limit` (1–500) and `offset`.
+
+This API currently supports local development without authentication.
+Device reminders and cloud synchronization require subsequent integration.
+Run `make backend-test` for the inventory behavior tests. These tests use
+SQLite and do not validate PostgreSQL migrations or locking behavior.
