@@ -6,20 +6,36 @@ Android app.
 
 ## Local development
 
-Install Python 3.13, uv and Make. Run these commands from the repository root.
+Install Python 3.13, [uv](https://docs.astral.sh/uv/) and Make, and start a
+local PostgreSQL database. From the repository root, set the connection URL
+once per terminal session (replace the example credentials with yours):
+
+```sh
+export EATME_DATABASE_URL=postgresql+psycopg://eatme:password@localhost:5432/eatme
+```
+
+For the initial setup, install dependencies and create or update the database
+schema:
 
 ```sh
 make backend-sync
+make backend-migrate
+```
+
+After that, start the API whenever you want to use it:
+
+```sh
 make backend-dev
 ```
 
-Visit [API docs](http://127.0.0.1:8000/docs) or
-[the health endpoint](http://127.0.0.1:8000/health). The health endpoint only
-checks that the API process can respond. PostgreSQL is optional for startup.
+Run `make backend-sync` again when dependencies change. Run
+`make backend-migrate` on initial setup and after pulling changes that add or
+update database migrations.
 
-For future migrations, set `EATME_DATABASE_URL` to a PostgreSQL connection URL
-using the `postgresql+psycopg` scheme. Run `uv run alembic upgrade head` from
-`backend/` once there are migrations to apply.
+The API listens at <http://127.0.0.1:8000>. Open the interactive API docs at
+<http://127.0.0.1:8000/docs> or check <http://127.0.0.1:8000/health>. Stop the
+development server with Ctrl+C. `EATME_DATABASE_URL` is required when the API
+handles database requests.
 
 Run `make docs-serve` to view the project documentation.
 
