@@ -2,6 +2,12 @@ site_name: EatMe
 theme:
   name: material
 exclude_docs: /spec/**
+markdown_extensions:
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
   - Overview: index.md
   - Architecture overview: architecture.md
