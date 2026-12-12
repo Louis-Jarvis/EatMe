@@ -18,6 +18,7 @@
 }
 
 .md-tabs {
+  display: block;
   color: #555;
   background: #fff;
   border-bottom: 1px solid #e8e8e8;
@@ -27,7 +28,11 @@
   font-size: 0.78rem;
 }
 
-.md-tabs__link--active {
+.md-tabs__item--active {
+  border-bottom: 2px solid currentColor;
+}
+
+.md-tabs__item--active .md-tabs__link {
   color: #202124;
 }
 
@@ -135,7 +140,7 @@
 [data-md-color-scheme="slate"] .md-header .md-icon,
 [data-md-color-scheme="slate"] .md-header__button,
 [data-md-color-scheme="slate"] .md-header__title,
-[data-md-color-scheme="slate"] .md-tabs__link--active,
+[data-md-color-scheme="slate"] .md-tabs__item--active .md-tabs__link,
 [data-md-color-scheme="slate"] .md-source {
   color: #f4f4f4;
 }
