@@ -3,4 +3,7 @@ theme:
   name: material
 nav:
   - Overview: index.md
-  - Repository decisions: repository.md
+  - MVP specification: spec/mvp.md
+  - Architecture and development: spec/architecture.md
+  - Security: spec/security.md
+  - Repository decisions: spec/repository.md
