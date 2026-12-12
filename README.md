@@ -7,12 +7,15 @@ Android app.
 ## Local development
 
 Install Python 3.13, [uv](https://docs.astral.sh/uv/) and Make, and start a
-local PostgreSQL database. From the repository root, set the connection URL
-once per terminal session (replace the example credentials with yours):
+local PostgreSQL database. From the repository root, copy the example settings
+and edit `.env` to match your local database credentials:
 
 ```sh
-export EATME_DATABASE_URL=postgresql+psycopg://eatme:password@localhost:5432/eatme
+cp .env.example .env
 ```
+
+The `backend-dev` and `backend-migrate` Make targets load `.env` automatically.
+The file is ignored by Git; keep real credentials there, not in `.env.example`.
 
 For the initial setup, install dependencies and create or update the database
 schema:
