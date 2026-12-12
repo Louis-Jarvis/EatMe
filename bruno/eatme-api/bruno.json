@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "EatMe API",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

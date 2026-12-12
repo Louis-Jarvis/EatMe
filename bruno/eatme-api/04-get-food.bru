@@ -1,0 +1,18 @@
+meta {
+  name: Get created food
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/foods/{{foodId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns the created food", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().name).to.equal("Bruno test food");
+  });
+}

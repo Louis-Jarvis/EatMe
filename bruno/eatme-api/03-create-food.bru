@@ -1,0 +1,33 @@
+meta {
+  name: Create food
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/foods
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Bruno test food",
+    "expiry_date": "2027-01-01",
+    "quantity": "1 pack",
+    "is_opened": false,
+    "storage_location": "fridge",
+    "category": "dairy"
+  }
+}
+
+script:post-response {
+  bru.setVar("foodId", res.getBody().id);
+}
+
+tests {
+  test("creates food and saves its ID", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().id).to.be.a("string");
+  });
+}

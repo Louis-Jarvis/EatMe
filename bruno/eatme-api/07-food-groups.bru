@@ -1,0 +1,20 @@
+meta {
+  name: Group food by expiry
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/foods/groups?today={{today}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns expiry groups", function () {
+    expect(res.getStatus()).to.equal(200);
+    const groups = res.getBody();
+    const foods = Object.values(groups).flat();
+    expect(foods.some((food) => food.id === bru.getVar("foodId"))).to.equal(true);
+  });
+}

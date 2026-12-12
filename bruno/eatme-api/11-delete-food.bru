@@ -1,0 +1,17 @@
+meta {
+  name: Delete test food
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/foods/{{foodId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("deletes the test food", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

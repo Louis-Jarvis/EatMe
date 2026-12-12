@@ -1,0 +1,18 @@
+meta {
+  name: Check duplicates
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/foods/duplicates?name=bruno%20test%20food&expiry_date=2027-01-02
+  body: none
+  auth: none
+}
+
+tests {
+  test("finds the active matching food", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array").that.is.not.empty;
+  });
+}
