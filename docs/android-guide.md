@@ -260,7 +260,7 @@ sequenceDiagram
     VM->>DAO: insert(food)
     DAO->>DB: Insert row
     DB-->>DAO: Commit succeeds
-    DAO-->>VM: Insert completes; observed query emits food list
+    DAO-->>VM: Insert completes and observed query emits food list
     VM-->>Screen: Saved state and Ready(foods)
     Screen-->>User: Inventory includes Milk
 ```
