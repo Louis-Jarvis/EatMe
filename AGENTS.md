@@ -18,6 +18,11 @@
 - Follow existing component conventions and the root `Makefile` for common commands.
 - Do not commit, push, or publish changes unless the user asks.
 
+## Git conventions
+
+- Name branches `<type>/<short-kebab-description>`, using a Conventional Commit type such as `feat`, `fix`, `docs`, or `chore` (for example, `docs/build-skills`).
+- Format every commit message as a Conventional Commit, `type(scope): summary` (scope is optional). Follow `skills/conventional-commit/SKILL.md`.
+
 ## Skills
 
 - Use `skills/build/SKILL.md` for implementing requested changes in a dedicated worktree.
