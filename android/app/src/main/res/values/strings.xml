@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">EatMe</string>
+    <string name="inventory">Your food</string>
+    <string name="add_food">Add food</string>
+    <string name="empty_title">A fresh start</string>
+    <string name="empty_message">Add your first food item to keep track of what needs eating.</string>
+    <string name="food_name">Food name</string>
+    <string name="name_example">e.g. Milk</string>
+    <string name="expiry_date">Expiry date</string>
+    <string name="choose_date">Choose expiry date</string>
+    <string name="save_food">Save food</string>
+    <string name="saving">Saving…</string>
+    <string name="cancel">Cancel</string>
+    <string name="required_fields">Enter a name and choose an expiry date.</string>
+    <string name="name_required">Enter a food name.</string>
+    <string name="date_required">Choose an expiry date.</string>
+    <string name="save_error">Could not save your food. Please try again.</string>
+    <string name="load_error">Could not load your food.</string>
+    <string name="retry">Try again</string>
+    <string name="expires_on">Expires %1$s</string>
+    <string name="expired">Expired</string>
+    <string name="expiring_today">Expiring Today</string>
+    <string name="expiring_soon">Expiring Soon</string>
+    <string name="fresh">Fresh</string>
+</resources>

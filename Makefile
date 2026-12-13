@@ -22,3 +22,14 @@ backend-test:
 
 backend-migrate:
 	@set -a; if [ -f .env ]; then . ./.env || exit; fi; set +a; cd backend && uv run alembic upgrade head
+
+.PHONY: android-build android-test android-lint
+
+android-build:
+	cd android && ./gradlew assembleDebug
+
+android-test:
+	cd android && ./gradlew testDebugUnitTest
+
+android-lint:
+	cd android && ./gradlew lintDebug

@@ -1,0 +1,43 @@
+package com.eatme.app
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import org.junit.Rule
+import org.junit.Test
+import java.time.LocalDate
+import java.util.UUID
+
+class AddFoodTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun addFoodValidatesAndSurvivesActivityRecreation() {
+        val name = "Milk ${UUID.randomUUID()}"
+        compose.onNodeWithText("Add food").performClick()
+        compose.onNodeWithText("Save food").performScrollTo().performClick()
+        compose.onNodeWithText("Enter a food name.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Choose an expiry date.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Food name").performScrollTo().performTextInput(name)
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText(name).assertIsDisplayed()
+        // Exercise the same callback the native date picker uses without locale-dependent dialog selectors.
+        compose.runOnUiThread {
+            androidx.lifecycle.ViewModelProvider(compose.activity)[InventoryViewModel::class.java]
+                .setExpiryDate(LocalDate.now().plusDays(1))
+        }
+        compose.onNodeWithText("Save food").performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasText(name)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(name).assertIsDisplayed()
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasText(name)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(name).assertIsDisplayed()
+    }
+}
