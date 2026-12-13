@@ -1,0 +1,19 @@
+# Agent guidance
+
+## Repository context
+
+- EatMe is a monorepo. Keep backend, Android, deployment, and documentation changes within their component boundaries.
+- Read `docs/repository.md` for accepted architecture and release decisions, and `README.md` for local development basics.
+- The Android directory is currently reserved for the Kotlin and Jetpack Compose app; avoid assuming application code exists there.
+
+## Local commands
+
+- Run backend lint with `make backend-lint` from the repository root.
+- Run the strict documentation build with `make docs-build` from the repository root.
+- Backend dependencies and development commands are documented in `README.md`; use the `backend/` project configuration for backend-specific tooling.
+
+## Changes
+
+- Keep changes focused on the request and update Markdown documentation when behavior, setup, or project decisions change.
+- Follow existing component conventions and the root `Makefile` for common commands.
+- Do not commit, push, or publish changes unless the user asks.
