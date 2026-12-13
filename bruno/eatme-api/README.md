@@ -15,24 +15,31 @@ check for duplicates, group by expiry, consume, restore, and delete.
    If your API uses a different address, edit `baseUrl` in
    `environments/Local.bru`.
 
-## Start the API from this worktree
+## Start the API locally
 
-The backend Make targets must be run from this worktree's repository root, the
-folder containing `Makefile`. Your separate local `main` checkout may be behind
-and not have `backend-migrate` yet. If your terminal is in this collection
-folder (`bruno/eatme-api`), move to the repository root and check the branch:
+Run the backend Make targets from the repository root, the folder containing
+`Makefile`. These commands work on `main` after this change is merged and you
+have pulled the latest changes; no special branch or worktree is required.
+If your terminal is in this collection folder (`bruno/eatme-api`), move to the
+repository root:
 
 ```sh
 cd ../..
-git branch --show-current  # test/add-bruno-scripts
+```
+
+On first setup, copy `.env.example` to `.env`, edit it with your local database
+credentials, and start PostgreSQL as described in the
+[local development guide](../../README.md#local-development). Then run:
+
+```sh
+make backend-sync
 make backend-migrate
 make backend-dev
 ```
 
-Keep `make backend-dev` running while you send Bruno requests. Before the
-first migration, copy `.env.example` to `.env`, edit it with your local database
-credentials, and start PostgreSQL as described in the
-[local development guide](../../README.md#local-development).
+For later sessions, run `make backend-dev`. Run `make backend-sync` again when
+dependencies change, and `make backend-migrate` after pulling database migration
+changes. Keep `make backend-dev` running while you send Bruno requests.
 
 ## Run the requests
 

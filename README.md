@@ -6,6 +6,9 @@ Android app.
 
 ## Local development
 
+Run these commands from the repository root on your current branch, including
+`main` after pulling the latest changes. No separate worktree is required.
+
 Install Python 3.13, [uv](https://docs.astral.sh/uv/) and Make, and start a
 local PostgreSQL database. From the repository root, copy the example settings
 and edit `.env` to match your local database credentials:
