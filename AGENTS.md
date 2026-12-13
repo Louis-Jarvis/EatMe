@@ -17,3 +17,9 @@
 - Keep changes focused on the request and update Markdown documentation when behavior, setup, or project decisions change.
 - Follow existing component conventions and the root `Makefile` for common commands.
 - Do not commit, push, or publish changes unless the user asks.
+
+## Skills
+
+- Use `skills/build/SKILL.md` for implementing requested changes in a dedicated worktree.
+- Use `skills/refresh-doc/SKILL.md` after code or configuration changes to keep Markdown documentation current.
+- Use `skills/conventional-commit/SKILL.md` when drafting or creating Conventional Commits for this repository.
