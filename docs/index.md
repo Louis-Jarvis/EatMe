@@ -8,7 +8,15 @@
 
 </div>
 
-## Made for everyday kitchen use
+## Current Android foundation
+
+You can add food with a name and expiry date, save it on the device, and browse
+inventory grouped by expiry. It works offline. Optional fields, editing,
+consumption, deletion and reminders are planned.
+
+[Learn how the Android app works](android-guide.md){ .md-button }
+
+## Planned MVP experience
 
 <div class="eatme-cards">
   <article>
@@ -27,13 +35,13 @@
 
 ## Designed to work offline
 
-The MVP stores inventory on the device, so it remains available without a
-network connection and after an app restart. A food item has a required name
-and expiry date, plus optional quantity, category, storage location, and opened
-status.
+The Android foundation stores inventory on the device, so it remains available without a
+network connection and after an app restart. A food item currently has a required name
+and expiry date. Optional quantity, category, storage location, and opened status
+are planned additions.
 
 ## How it fits together
 
-The Android app, local database, and expiry reminders work together on the
-device. See the [architecture overview](architecture.md) for the diagram and
-component roles.
+The current Android app and local database work together on the device. See
+the [architecture overview](architecture.md) for component roles and the
+[Android learning guide](android-guide.md) to follow the implementation.
