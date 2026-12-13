@@ -1,8 +1,8 @@
 # EatMe
 
 EatMe tracks food inventory, expiry and consumption history. This monorepo
-contains the Python backend scaffold and a reserved directory for the Kotlin
-Android app.
+contains the Python backend and an offline Kotlin Android app.
+See [Android setup](android/README.md) to build and run the app.
 
 ## Local development
 

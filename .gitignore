@@ -6,3 +6,11 @@ __pycache__/
 .env
 site/
 .DS_Store
+
+# Android
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.iml
+.idea/
