@@ -44,4 +44,4 @@ are planned additions.
 
 The current Android app and local database work together on the device. See
 the [architecture overview](architecture.md) for component roles and the
-[Android learning guide](android-guide.md) to follow the implementation.
+[beginner’s guide to Android development](android-guide.md) to follow the implementation.

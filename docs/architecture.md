@@ -14,7 +14,7 @@ flowchart LR
     VM -->|Observable state| UI
 ```
 
-The [Android learning guide](android-guide.md) walks through the source code,
+The [beginner’s guide to Android development](android-guide.md) walks through the source code,
 explains the design choices, and includes worked examples for modifying it.
 
 ## Planned MVP behavior

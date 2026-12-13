@@ -48,7 +48,7 @@ markdown_extensions:
 nav:
   - EatMe: index.md
   - Architecture: architecture.md
-  - Android learning guide: android-guide.md
+  - Android development for beginners: android-guide.md
 extra:
   repo_branch: main
 extra_css:

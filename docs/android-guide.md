@@ -1,6 +1,6 @@
-# Understanding and changing the Android app
+# A Beginner’s Guide to Android Development with EatMe
 
-This is a guided tour of the Android foundation introduced in commit `b57b6d8`.
+This is a guided tour of how the EatMe Android app is built.
 Read it with the source code open beside you. It assumes Kotlin and Android are
 new to you, and follows one concrete action: **add Milk, save it, and see it in
 your inventory after reopening the app**.
@@ -23,24 +23,23 @@ backend will not change the Android inventory. There is no cloud sync or account
 system in this Android foundation.
 
 The [architecture overview](architecture.md) gives the larger picture. The
-[Android README](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/android/README.md)
+[Android README](https://github.com/Louis-Jarvis/EatMe/blob/main/android/README.md)
 has the initial setup instructions.
 
 ## A useful reading order
 
-All source links below point to the foundation commit, so they remain a stable
-reference if the app changes. In your editor, use the same paths in your current
-checkout to see the latest implementation. Paths in this guide start at the
-repository root unless a command says otherwise.
+Source links below point to the `main` branch. In your editor, use the same
+paths in your checkout to follow the implementation you are working on. Paths
+in this guide start at the repository root unless a command says otherwise.
 
 | Read | File | Question it answers |
 | --- | --- | --- |
-| 1 | [MainActivity.kt](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/android/app/src/main/java/com/eatme/app/MainActivity.kt) | How does the screen start? |
-| 2 | [EatMeApp.kt](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/android/app/src/main/java/com/eatme/app/EatMeApp.kt) | What is displayed and how do screens connect? |
-| 3 | [InventoryViewModel.kt](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/android/app/src/main/java/com/eatme/app/InventoryViewModel.kt) | Who owns the form, validates it and saves food? |
-| 4 | [Food.kt](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/android/app/src/main/java/com/eatme/app/Food.kt) | What is stored and how is it queried? |
-| 5 | [EatMeApplication.kt](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/android/app/src/main/java/com/eatme/app/EatMeApplication.kt) | Where is the database created? |
-| 6 | [FoodTest.kt](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/android/app/src/test/java/com/eatme/app/FoodTest.kt) and [AddFoodLocalTest.kt](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/android/app/src/test/java/com/eatme/app/AddFoodLocalTest.kt) | What behavior do the local tests prove? |
+| 1 | [MainActivity.kt](https://github.com/Louis-Jarvis/EatMe/blob/main/android/app/src/main/java/com/eatme/app/MainActivity.kt) | How does the screen start? |
+| 2 | [EatMeApp.kt](https://github.com/Louis-Jarvis/EatMe/blob/main/android/app/src/main/java/com/eatme/app/EatMeApp.kt) | What is displayed and how do screens connect? |
+| 3 | [InventoryViewModel.kt](https://github.com/Louis-Jarvis/EatMe/blob/main/android/app/src/main/java/com/eatme/app/InventoryViewModel.kt) | Who owns the form, validates it and saves food? |
+| 4 | [Food.kt](https://github.com/Louis-Jarvis/EatMe/blob/main/android/app/src/main/java/com/eatme/app/Food.kt) | What is stored and how is it queried? |
+| 5 | [EatMeApplication.kt](https://github.com/Louis-Jarvis/EatMe/blob/main/android/app/src/main/java/com/eatme/app/EatMeApplication.kt) | Where is the database created? |
+| 6 | [FoodTest.kt](https://github.com/Louis-Jarvis/EatMe/blob/main/android/app/src/test/java/com/eatme/app/FoodTest.kt) and [AddFoodLocalTest.kt](https://github.com/Louis-Jarvis/EatMe/blob/main/android/app/src/test/java/com/eatme/app/AddFoodLocalTest.kt) | What behavior do the local tests prove? |
 
 The package `com.eatme.app` is the namespace shared by these Kotlin files.
 An `import` lets a file refer to a class or function from another package using
@@ -354,7 +353,7 @@ checked in so another checkout can rebuild the app and understand its storage.
 | `AddFoodTest` in `src/androidTest` | Runs on a real emulator/device. Exercises the add flow and recreation; sets the date through the ViewModel callback rather than operating the native dialog. |
 | `lintDebug` | Finds static Android issues. Passing it does not prove the app behaves correctly at runtime. |
 
-The [Android CI workflow](https://github.com/Louis-Jarvis/EatMe/blob/b57b6d8/.github/workflows/android-ci.yml)
+The [Android CI workflow](https://github.com/Louis-Jarvis/EatMe/blob/main/.github/workflows/android-ci.yml)
 builds, runs local tests and lint, uploads a debug APK, and runs the device tests
 on an API 35 emulator. It is triggered by pushes and pull requests changing
 Android files, the Makefile or that workflow. The APK is a downloadable build
