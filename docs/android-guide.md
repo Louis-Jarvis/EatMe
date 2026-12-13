@@ -119,6 +119,10 @@ when a particular line becomes relevant.
 
 ## Follow the app from launch to a saved food
 
+If DAO and ViewModel are unfamiliar, start with the
+[design explanations](#design-principles-with-their-tradeoffs), then return here
+to follow one save through those components.
+
 ### 1. Android starts the activity
 
 `android/app/src/main/AndroidManifest.xml` is Android's declaration of the app's
@@ -289,21 +293,252 @@ for the Android lifecycle model.
 
 ## Design principles, with their tradeoffs
 
-| Principle | Where you can see it | Why it helps / what to revisit |
-| --- | --- | --- |
-| Offline operation | Room is the inventory store; no Android API client exists. | The core flow works without a server. Sync will need its own design. |
-| UI state and user actions have a clear direction | Compose reads state and calls ViewModel methods; Room changes flow back to the UI. | A save has one traceable path. This is often called unidirectional data flow. |
-| Responsibilities are separated | Screens render; ViewModel coordinates; DAO defines storage operations. | You can find a change's owner without a large framework. Some files hold several small related declarations. |
-| Keep the current structure small | ViewModel obtains the DAO directly from the Application. | There is no repository, use-case layer or dependency-injection framework to learn first. If multiple data sources or extensive test substitution are needed, revisit that boundary. |
-| Persistent data drives inventory | The screen observes the Room query. | A failed write does not leave a separate UI list pretending the save succeeded. |
-| Validate before saving | `save()` checks required fields; flags expose errors and prevent repeat submissions. | Invalid form input stays out of storage through this path. Any future import or other writer needs its own validation boundary. |
-| Derive calendar behavior from dates | Epoch-day storage and `ExpiryGroup.forFood(food, today)`. | Boundaries can be tested without depending on the machine's clock. |
-| Keep display text in resources | `android/app/src/main/res/values/strings.xml`. | Labels are easier to find and translate. Current UI tests use English text selectors, so text edits can affect tests. |
-| Preserve existing data during upgrades | Versioned schema export; no destructive migration fallback. | A schema change needs an explicit upgrade path and tests. |
+The names below describe jobs in the app, not rules that every Android project
+must follow. This section explains the current choices and the alternatives.
+Some choices, such as Kotlin, Compose, Room and offline operation, come from the
+agreed project direction. Others, such as sharing one ViewModel and accessing
+the DAO directly, are implementation choices made to keep this first version
+small. They can change when the app's needs change.
 
-This is a small ViewModel-based app, not a complete implementation of every
-pattern called “MVVM” or “Clean Architecture”. Follow the concrete responsibilities
-above when deciding where a change belongs.
+### What is a DAO, and why use one?
+
+**DAO stands for Data Access Object.** It is the part of the program that defines
+how to read and write stored data. Think of it as a small, named set of database
+operations that the rest of the app can call.
+
+EatMe's DAO is `FoodDao` in `Food.kt`. Here is its actual interface:
+
+```kotlin
+@Dao
+interface FoodDao {
+    @Query("SELECT * FROM foods ORDER BY expiryEpochDay, name COLLATE NOCASE, id")
+    fun observeAll(): Flow<List<Food>>
+
+    @Insert
+    suspend fun insert(food: Food): Long
+}
+```
+
+An **interface** declares operations without supplying their implementation.
+`observeAll()` promises an observable list of food, and `insert()` promises to
+save a food and return its generated ID. Room reads the annotations and
+generates the implementation during the build. This is why you cannot find a
+handwritten body for either function. The [Room DAO documentation](https://developer.android.com/training/data-storage/room/accessing-data)
+explains that generation step.
+
+For EatMe, the benefit is a clear place for normal food queries and ordering.
+The ViewModel calls `dao.insert(food)` without constructing an SQL statement or
+manually reading database rows. A change to the inventory sort order belongs in
+this query, and callers receive the new order automatically. Migration SQL has a
+separate job: upgrading an old database's structure.
+
+The DAO is different from the data it handles:
+
+| Name | What it represents | Example question it answers |
+| --- | --- | --- |
+| `Food` | One food item's values | What name and expiry does this item have? |
+| `FoodDao` | Operations on saved food | How do I save or observe food? |
+| `FoodDatabase` | Room's database definition and access point | Which tables and schema version exist, and how do I obtain the DAO? |
+
+**Alternative and tradeoff:** we could write SQLite operations by hand, but we
+would own the SQL execution, row-to-object mapping and observation plumbing.
+The Room DAO approach reduces that work and lets Room check queries at compile
+time. In exchange, we depend on Room's annotations and generated code. A DAO
+does not decide the screen's validation messages: this app's required-name rule
+is currently enforced in `InventoryViewModel.save()`.
+
+**When modifying the app:** add an operation to the DAO when a feature needs a
+new query, update or deletion. Keep display labels and navigation outside it.
+
+### Why Room instead of a list or a JSON file?
+
+An in-memory list would be easy to start with, but it disappears when the
+process ends. EatMe needs inventory to survive restarting the app, so it needs
+persistent storage.
+
+A JSON file could provide persistence too. Room is a better fit for this
+project's structured collection of individually identified items: it gives us
+queries, ordering, observable results and a defined schema upgrade path over
+SQLite. It also matches the project's agreed Android storage choice. The
+[Room overview](https://developer.android.com/training/data-storage/room)
+describes the library's relationship to SQLite.
+
+**Tradeoff:** a file could involve fewer concepts for a tiny fixed dataset.
+Room introduces entities, DAOs, KSP and migrations. That cost buys useful
+structure as food management grows. It does not automatically provide cloud
+sync, backups or permanent protection against uninstalling the app. Those would
+be separate features.
+
+### What is a ViewModel, and why does EatMe have one?
+
+A **ViewModel is a holder of screen state and the actions that change it**.
+`InventoryViewModel` owns the unsaved form, saving/error flags, inventory
+observation and the `save()` action. A `Food` object describes an item; the
+ViewModel describes what the current food-management UI is doing. They have
+different responsibilities.
+
+For example, clicking Save asks the ViewModel to trim and validate the input,
+start the insert, and expose success or failure. Compose reads those results
+and decides what to display. Keeping that action together makes it easier to
+follow and test than distributing its steps among text fields and buttons.
+
+Android's ViewModel also has a managed lifetime: the activity-scoped instance
+is retained through a configuration change such as rotation. The Activity and
+its Compose UI can be recreated while that instance continues to hold the
+pending save and screen state. A new ordinary object created each time
+`onCreate()` runs would need an explicit retention strategy to do the same job.
+See the [ViewModel overview](https://developer.android.com/topic/libraries/architecture/viewmodel).
+
+**Alternatives and tradeoffs:** we could keep form values in Compose with
+`rememberSaveable`, or coordinate everything in the Activity. A small form can
+work that way. EatMe uses a ViewModel to give its two screens a shared owner for
+state and asynchronous work, while leaving the Activity focused on starting
+the UI. This introduces another class and Android lifecycle concepts; it is a
+choice for this flow, not a requirement for every button or composable.
+
+The actual class extends `AndroidViewModel`, which supplies access to the
+Application, and obtains the DAO from `EatMeApplication`. It also uses Compose
+state for several flags. That is convenient here, but couples the class to
+Android and Compose. It is not a completely independent Kotlin business-logic
+class. If isolated unit testing becomes awkward, a plain `ViewModel` receiving
+a DAO through its constructor would be an option; its creation code would also
+need to supply that dependency.
+
+**When modifying the app:** put screen-level actions such as submitting or
+retrying in the ViewModel. Keep layout in composables. If several unrelated
+screens start depending on the same class, reconsider its scope and size.
+
+### Why do both screens share one ViewModel?
+
+`MainActivity` obtains the ViewModel before calling `EatMeApp`, then passes the
+same instance into the navigation host. Its **scope**, meaning the owner that
+determines its lifetime, is the Activity rather than an individual navigation
+entry.
+
+That lets the Inventory and Add Food destinations use one coordinator for this
+small flow. Returning from a successful save does not require passing an entire
+new inventory list through navigation: the existing observation supplies it.
+
+**Tradeoff:** form state and inventory state are coupled in one class, and its
+lifetime is broader than the form's. That is why entering a new add flow calls
+`resetForm()`. As details, editing and other screens arrive, separate
+screen-scoped ViewModels may make their independent state easier to manage.
+Changing scope also changes when drafts and pending work are discarded, so test
+navigation and rotation when making that change.
+
+### Why do we also need SavedStateHandle and Room?
+
+A retained ViewModel stays in memory through Activity recreation; it does not
+survive the app process being killed. `SavedStateHandle` lets Android restore
+small form values through its eligible saved-state restoration mechanism.
+Room keeps the user's saved inventory durably on the device. These address
+different events, as the [state and persistence table](#state-persistence-and-lifecycle-are-different-things)
+shows.
+
+**Tradeoff:** saving every keystroke to Room could support durable drafts, but
+would introduce draft records and their cleanup rules. The current foundation
+uses saved state for an unfinished form and Room only after Save succeeds. It
+does not promise to recover an unsaved draft after force-stopping or dismissing
+the app. Android's [UI state-saving guide](https://developer.android.com/topic/libraries/architecture/saving-states)
+explains those lifecycle distinctions.
+
+### Why Flow and coroutines instead of a refresh button?
+
+These tools solve two different problems. Room's observable `Flow` tells the
+ViewModel when the saved inventory changes. A coroutine allows the suspending
+insert to finish without blocking interaction with the screen.
+
+**Alternative:** after every successful write, we could explicitly load the
+inventory again and replace an in-memory list. That would work, but each new
+writer, such as a future edit or consume action, would have to remember to
+refresh the same list. The observed database query gives the UI one consistent
+source for saved inventory.
+
+**Tradeoff:** streams and coroutine lifetimes take time to learn. The existing
+`stateIn`, lifecycle-aware collection and cancellation handling manage that
+observation and work. They do not make a write immune to process death, and
+launching a coroutine alone does not make arbitrary blocking code safe for the
+UI thread. When adding a writer, verify both successful persistence and the
+resulting screen update.
+
+### Why no repository layer or dependency-injection framework yet?
+
+A **repository** is a component that offers data to the rest of an app while
+hiding how it is obtained. It becomes useful when, for example, it must
+coordinate a local database and a remote API, or provide shared data policies
+to several screens. It is a different role from the DAO's database operations.
+
+EatMe currently has one Android data source, Room. A repository that merely
+forwarded these two DAO functions would add another step to follow without yet
+coordinating anything. The ViewModel therefore uses the DAO directly. This is
+an implementation simplification, not a claim that repositories are bad.
+
+**Dependency injection** means supplying an object's dependencies from outside
+it, for example passing a `FoodDao` into a constructor. A framework can automate
+that wiring, but constructor injection does not require a framework. The
+current ViewModel instead obtains the DAO itself from the Application.
+
+**Tradeoff and revisit point:** direct access is easy to find but makes swapping
+in a fake DAO harder. Introduce an appropriate seam when multiple data sources,
+shared policies or testing needs justify it. Adding cloud sync will require
+decisions about conflicts, ownership and offline behavior; a repository name by
+itself does not solve them.
+
+### Why create the database in the Application?
+
+`EatMeApplication` owns one lazily created Room database object for the app
+process. Both screens can use it without repeatedly creating database objects
+as the UI recomposes. The Activity can be replaced during rotation without
+owning the database's lifetime.
+
+**Tradeoff:** retrieving this shared object directly is simple but hides that
+dependency inside the ViewModel constructor. This is the coupling described
+above. After a process restart there is a new Application and database object;
+Room opens the same on-device file, which is why the saved food is still there.
+The database object is not itself what preserves the food in memory.
+
+### Why Compose and Material 3?
+
+Compose is the agreed UI toolkit. Its functions describe the screen for current
+state, which fits the observed-inventory approach: new state causes Compose to
+update the relevant UI. Material 3 supplies the form controls, cards and theme
+rather than making this project implement those components from scratch.
+
+**Alternative and tradeoff:** Android's View system with XML layouts could also
+build this app. Compose keeps this implementation in Kotlin and makes the
+state-to-screen relationship explicit, but requires understanding recomposition
+and effects. Material components still need appropriate labels, layout and
+real-device checks; using them does not automatically prove accessibility.
+
+### Why dates, generated IDs and migrations?
+
+An expiry is a selected calendar day, so the app stores an epoch day and derives
+its group from today's local date. Storing the group itself would make it stale
+as time passes. The display rule is small enough to remain a function with an
+explicit `today` argument, which makes boundary testing straightforward.
+
+Generated IDs keep two foods distinct even when their names and dates match.
+That supports separate inventory entries and gives Compose stable row keys.
+Using the name as the primary key would accidentally make a repeated name a
+storage conflict.
+
+Migrations protect the existing data when the stored structure changes. The
+tradeoff is extra upgrade work, which the [quantity example](#worked-example-1-add-an-optional-quantity)
+walks through. The app deliberately has no destructive migration fallback:
+a convenient rebuild should not silently erase someone's kitchen inventory.
+
+### How to use these decisions when extending the app
+
+For any proposed change, ask three questions: **who owns the state, who performs
+the action, and what must survive a restart?** Use the existing responsibility
+boundaries first, then reconsider a boundary when the new requirement puts
+pressure on it. A larger architecture is justified by a concrete problem it
+solves, not by how many familiar pattern names it contains.
+
+You may see this general arrangement called **MVVM**: Model (the data and its
+behavior), View (the UI), and ViewModel (the screen state and actions connecting
+them). EatMe uses that separation in a small form. The label is a useful reading
+aid, not a promise that the project implements a particular multi-layer template.
 
 ## Build it and understand the output
 
